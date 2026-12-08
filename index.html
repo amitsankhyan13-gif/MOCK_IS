@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock Call Practice – Mobile Service Center</title>
+<link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="style/style.css"></head><body><main>
+<h1>📞 Mock Call Practice</h1>
+<p class="m">Practice mobile service center calls. Type or speak your whole call (opening to closing) in English, Hindi or Hinglish, and get scored on the four evaluation areas. Everything runs in your browser; nothing is uploaded or saved.</p>
+<div class="card row"><input id="nm" placeholder="Your name (optional)"><input id="cn" placeholder="Your center name (optional)">
+<select id="lg"><option value="en-IN">Speak: English</option><option value="hi-IN">Speak: हिन्दी</option></select></div>
+<div class="row" id="lv"></div><div class="card" id="ls"></div>
+<div class="card" id="pr" hidden>
+<b id="ti"></b><div class="cust" id="cu"></div>
+<div class="row"><button class="p" id="lc">📞 Start live call (voice)</button><button id="pl">🔊 Hear customer</button></div>
+<details><summary>Standard script reminder</summary><p class="m" id="sc"></p></details>
+<textarea id="tx" placeholder="Type or speak everything you would say, from your opening to your closing..."></textarea>
+<div class="row"><button id="mc">🎤 Speak</button><button class="p" id="go">Evaluate my call</button></div>
+<p class="m">Self-check (tone and behaviour cannot be read from text; untick anything you missed):</p><div id="sf"></div>
+</div>
+<div class="card" id="lp" hidden><b>📞 Live call</b> <span class="m" id="stt"></span><div class="m" id="lt"></div>
+<div id="chat"></div><div class="m" id="hear"></div>
+<div class="row"><input id="ty" placeholder="Or type your reply" style="flex:1;min-width:160px"><button id="mic">🎤 Tap to speak / send</button><button id="sd">Send</button><button class="p" id="ec">End call &amp; score</button></div>
+<p class="m">Speak your full reply, then pause: the customer answers after you stop. Allow microphone access when asked.</p></div>
+<div class="card" id="rs" hidden></div>
+<p class="m">Practice tool only. Scenarios are fictional; scoring is an automatic keyword check and not an official evaluation.</p>
+</main>
+<script src="code/data.js"></script><script src="code/app.js"></script><script src="code/live.js"></script></body></html>

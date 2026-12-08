@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock Call Practice – Mobile Service Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%9E%3C/text%3E%3C/svg%3E"><style>
+:root{--bg:#f6f7fb;--c:#fff;--t:#1d2433;--m:#5d6679;--a:#2f5bea;--g:#12805c;--r:#c0392b;--b:#dde1ea}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--c:#1b202b;--t:#e8ebf2;--m:#98a1b3;--a:#7b9cff;--g:#3ecf9a;--r:#ff7b6b;--b:#2c3342}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+main{max-width:860px;margin:auto;padding:16px}h1{margin:.2em 0}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button.p{background:var(--a);color:#fff;border-color:var(--a)}button.on{outline:2px solid var(--a)}
+textarea{width:100%;min-height:150px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;background:var(--b);border-radius:4px;overflow:hidden;margin:2px 0 8px}.bar i{display:block;height:100%;background:var(--a)}
+.m{color:var(--m);font-size:14px}.bad{color:var(--r)}.ok{color:var(--g)}
+.cust{border-left:4px solid var(--a);padding:6px 12px;font-size:18px;margin:8px 0}
+label{display:block}
+
+.b{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:85%}.bc{background:var(--b)}.ba{background:var(--a);color:#fff;margin-left:auto}
+#chat{max-height:50vh;overflow:auto}
+</style></head><body><main>
+<h1>📞 Mock Call Practice</h1>
+<p class="m">Practice mobile service center calls. Type or speak your whole call (opening to closing) in English, Hindi or Hinglish, and get scored on the four evaluation areas. Everything runs in your browser; nothing is uploaded or saved.</p>
+<div class="card row"><input id="nm" placeholder="Your name (optional)"><input id="cn" placeholder="Your center name (optional)">
+<select id="lg"><option value="en-IN">Speak: English</option><option value="hi-IN">Speak: हिन्दी</option></select></div>
+<div class="row" id="lv"></div><div class="card" id="ls"></div>
+<div class="card" id="pr" hidden>
+<b id="ti"></b><div class="cust" id="cu"></div>
+<div class="row"><button class="p" id="lc">📞 Start live call (voice)</button><button id="pl">🔊 Hear customer</button></div>
+<details><summary>Standard script reminder</summary><p class="m" id="sc"></p></details>
+<textarea id="tx" placeholder="Type or speak everything you would say, from your opening to your closing..."></textarea>
+<div class="row"><button id="mc">🎤 Speak</button><button class="p" id="go">Evaluate my call</button></div>
+<p class="m">Self-check (tone and behaviour cannot be read from text; untick anything you missed):</p><div id="sf"></div>
+</div>
+<div class="card" id="lp" hidden><b>📞 Live call</b> <span class="m" id="stt"></span><div class="m" id="lt"></div>
+<div id="chat"></div><div class="m" id="hear"></div>
+<div class="row"><input id="ty" placeholder="Or type your reply" style="flex:1;min-width:160px"><button id="mic">🎤 Tap to speak / send</button><button id="sd">Send</button><button class="p" id="ec">End call &amp; score</button></div>
+<p class="m">Speak your full reply, then pause: the customer answers after you stop. Allow microphone access when asked.</p></div>
+<div class="card" id="rs" hidden></div>
+<p class="m">Practice tool only. Scenarios are fictional; scoring is an automatic keyword check and not an official evaluation.</p>
+</main>
+<script>
+const K={
+ap:['Apology / empathy','sorry,apolog,maaf,माफ,inconvenience,understand,khed'],
+hr:['Working hours','hours,timing,am,pm,baje,open'],
+inv:['Bring invoice / ID / job sheet','invoice,bill,id,job sheet,jobsheet'],
+bk:['Data backup advice','backup,data,cloud'],
+st:['Check job status','status,job sheet,jobsheet,ticket,check,dekh'],
+dt:['Give expected date','date,days,tomorrow,expected,tak,by'],
+sms:['Offer SMS / call update','sms,message,call you,inform,update'],
+ty:['Thank the customer','thank,dhanyawad,धन्यवाद,appreciat'],
+fb:['Ask for feedback','feedback,experience,satisf,rate'],
+cv:['Ask convenient time / callback','convenient,right time,another time,later,kab,call back,callback'],
+esc:['Escalate to senior','senior,supervisor,manager,escalat,team lead'],
+ref:['Give reference / SR number','reference,ticket,sr,number,complaint id'],
+cbk:['Give callback timeline','within,call you back,callback'],
+ts:['Troubleshooting steps','restart,update,settings,cache,apps,cable,adapter,safe mode'],
+pb:['Probing question','may i know,since when,when did,which,what happened,kab se,model'],
+vis:['Invite to center if needed','visit,come,bring,center,centre,inspect'],
+av:['Confirm part availability','availab,stock,confirm,in advance'],
+chg:['Explain charges','charge,cost,price,amount,free,warranty,expense'],
+rdy:['Inform device is ready','ready,repaired,complete,collect'],
+pol:['Check policy politely','policy,eligib,verify,review,assess'],
+pur:['State purpose of call','purpose,reason,regarding,calling about,called'],
+ok:['Reassure / explain process','technician,process,inspect,safe,secure,steps'],
+arr:['Inform part has arrived','arrived,available,received,in stock'],
+sr:['Register request / callback','sr,request,register,note,callback,call back'],
+bkp:['Backup steps','settings,cloud,backup,account,storage'],
+wr:['Warranty / IMEI check','imei,invoice,warranty,purchase,model'],
+gl:['Acknowledge thanks','welcome,pleasure,glad,happy to'],
+nm:['Take engineer name / details','name,engineer,details,note,record'],
+ps:['Explain part status','part,stock,supply,order,delay,arriv'],
+alt:['Handle the day / offer options','sunday,open,closed,alternate,another day,option,timing'],
+sm:['Summarise all issues','charging,camera,restart,warranty,all,three,four'],
+ack:['Acknowledge and pass on suggestion','suggest,note,record,share,convey,team,forward'],
+ex:['Explain reason politely','damage,reason,inspect,not covered,estimate,because,assessment'],
+ver:['Ask for the customer / verify','may i speak,speak to,speak with,right person,when will'],
+rem:['Remind to collect','collect,pickup,ready']};
+const TN={H:'Customer handling',I:'Irate customer',E:'Issue escalation',P:'Happy calling',F:'Follow-up'};
+const S=[
+[1,'i','H',`“Hi, my phone screen has a small crack in the corner. Can I get it replaced at your service center?”`,'vis hr inv bk'],
+[1,'i','P',`“I just wanted to say thank you. My phone was repaired very quickly yesterday!”`,'gl fb'],
+[1,'i','F',`“I gave my phone for repair three days ago. What is the status?”`,'st dt sms'],
+[1,'i','H',`“How do I take a backup of my phone before giving it for repair?”`,'bkp vis sms'],
+[1,'i','H',`“Is my phone under warranty? I bought it eight months ago.”`,'wr inv vis'],
+[1,'i','I',`“Nobody at your service center picked up my calls since morning! I am very upset.”`,'ap pb sr'],
+[1,'o','F',`Task: tell the customer the repaired phone is ready. Customer says: “Hello? Yes, speaking.”`,'rdy chg hr inv'],
+[1,'o','P',`Task: take post-repair feedback. Customer says: “Yes, I am very happy with the repair!”`,'fb ty'],
+[1,'o','H',`Task: tell the customer the ordered charger has arrived. Customer says: “Good, what should I do now?”`,'arr hr inv'],
+[1,'o','F',`Task: remind about tomorrow's appointment. Customer says: “Who is this? What do you want?”`,'pur hr inv'],
+[1,'o','H',`Task: confirm a pickup. Customer says: “I am busy right now, call me later.”`,'cv ap ty'],
+[1,'o','P',`Task: tell the customer the repair finished early. Customer says: “That's great! How much do I need to pay?”`,'chg rdy hr'],
+[2,'i','I',`“My phone has been at your service center for six days and nobody informed me. This is unacceptable!”`,'ap st dt sms'],
+[2,'i','E',`“I have visited three times and my issue is still not solved. I want to speak to your manager!”`,'ap esc ref cbk'],
+[2,'i','H',`“My phone heats up and the battery drains fast. Do I really have to come to the center?”`,'ts pb vis sms'],
+[2,'i','H',`“I need a new battery. What is the cost and is it available today?”`,'av chg pb'],
+[2,'i','F',`“You told me the part would come in five days. It has been eight days now. What is happening?”`,'ap st dt sms'],
+[2,'i','P',`“Your engineer helped me so much! I would like to give a compliment.”`,'ack nm fb'],
+[2,'o','F',`Task: tell the customer the part is delayed. Customer says: “You promised it yesterday! Why this delay?”`,'ap ps dt sms'],
+[2,'o','H',`Task: ask the customer to collect the device. Customer says: “I can only come on Sunday.”`,'alt hr inv chg'],
+[2,'o','I',`Task: confirm the pickup time. Customer says: “Why do you keep calling me? Stop calling!”`,'ap pur cv'],
+[2,'o','P',`Task: take feedback. Customer says: “I am happy with the repair, but my charger is not working.”`,'ty pb vis ref'],
+[2,'o','E',`Task: the complaint was resolved. Customer says: “I want compensation for all this trouble!”`,'ap pol esc cbk'],
+[2,'o','F',`Task: remind a customer who has not collected the device for ten days. Customer says: “I forgot, I was busy.”`,'rem hr inv'],
+[3,'i','I',`“This is my fourth call! Your engineer damaged my back panel and now says it is not covered. I will post this on social media!”`,'ap pb esc ref cbk'],
+[3,'i','E',`“I want a full refund for my phone and I want a senior person on the line right now!”`,'ap pol esc ref cbk'],
+[3,'i','H',`“My phone shows a water-damage warning but I never put it in water. Is the repair free?”`,'pb pol vis inv hr'],
+[3,'i','F',`“I called yesterday and nobody called back. I have to travel 40 km. Is my screen available?”`,'ap av sms cbk'],
+[3,'i','H',`“My phone is not charging, it restarted twice, the camera is blurry, and I also want extended warranty details.”`,'sm ts wr vis'],
+[3,'i','P',`“I am very happy with your service, but your waiting area needs more seats.”`,'ack ty fb'],
+[3,'o','I',`Task: explain an extra repair cost not covered by warranty. Customer shouts: “You people are cheating me!”`,'ap ex alt esc'],
+[3,'o','E',`Task: update on a complaint. Customer says: “I have filed a consumer complaint. Give me your CEO's number!”`,'ap esc ref cbk'],
+[3,'o','F',`Task: follow up after three missed calls. Customer says: “Why do you call at night?”`,'ap cv pur ty'],
+[3,'o','H',`Task: tell the customer the repair needs a data reset. Customer says: “What if my data gets lost?”`,'bk ok ap hr'],
+[3,'o','P',`Task: call a premium customer after good service. Customer says: “Wonderful! Can you also service my second phone urgently?”`,'ty pb vis inv'],
+[3,'o','F',`Task: confirm collection. A different person answers: “He is not here. Who are you? Speak louder!”`,'ver pur cv ap']];
+const SELF=[['sp','Speech speed and pitch were comfortable'],['hd','No hold over 2 minutes (or I apologised in time)'],['in','I did not interrupt the customer'],['tr','Transferred only with approval and name (or no transfer)'],['ini','I took initiative and replied immediately'],['act','If unsure, I noted details and promised to revert']];
+
+const $=id=>document.getElementById(id);let lvl=1,cur=null,rec=null;
+$('lv').innerHTML=['Beginner','Intermediate','Expert'].map((n,i)=>`<button data-l="${i+1}">${n}</button>`).join('');
+$('sf').innerHTML=SELF.map(s=>`<label><input type="checkbox" id="c_${s[0]}" checked> ${s[1]}</label>`).join('');
+function list(){document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('on',b.dataset.l==lvl));
+$('ls').innerHTML=S.map((s,i)=>s[0]==lvl?`<button data-i="${i}" style="margin:3px">${s[1]=='i'?'📥 Inbound':'📤 Outbound'} · ${TN[s[2]]}</button>`:'').join('')}
+$('lv').onclick=e=>{if(e.target.dataset.l){lvl=+e.target.dataset.l;list();$('pr').hidden=$('rs').hidden=$('lp').hidden=true;stopLive()}};
+$('ls').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;stopLive();cur=S[i];$('pr').hidden=false;$('lp').hidden=true;$('rs').hidden=true;
+$('ti').textContent=(cur[1]=='i'?'Inbound call: the customer calls you. Start with your greeting.':'Outbound call: you call the customer. Start with your opening.')+' · '+TN[cur[2]];
+$('cu').textContent=cur[3].replace(/[“”]/g,'"');$('tx').value='';
+$('sc').textContent=cur[1]=='i'?'Hello, xyz service center. How may I help you? → “Before we proceed, please be informed that this call is recorded for quality & training purposes.” → repeat the issue → solve it → “Do you need any other help?” → “Thanks for your call, have a nice day!”':'“Hello, I am ABC from xyz service center.” → “May I speak to Mr./Ms. ...? Is this the right time to talk?” → privacy statement → “I called you to ...” → solve it → “Thanks for giving your valuable time, have a nice day!”';
+$('pr').scrollIntoView({behavior:'smooth'})};
+$('pl').onclick=()=>{const u=new SpeechSynthesisUtterance(cur[3].replace(/^Task:.*?(says|shouts|answers): /,'').replace(/[“”]/g,''));u.lang='en-IN';speechSynthesis.cancel();speechSynthesis.speak(u)};
+$('mc').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)return alert('Speech input works in Chrome or Edge. Please type instead.');
+if(rec){rec.stop();return}rec=new SR();rec.lang=$('lg').value;rec.continuous=true;
+rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)$('tx').value+=($('tx').value?' ':'')+e.results[i][0].transcript};
+rec.onend=()=>{rec=null;$('mc').textContent='🎤 Speak'};rec.start();$('mc').textContent='⏹ Stop'};
+function evaluate(){
+const s=cur,T=$('tx').value.toLowerCase().trim(),out=s[1]=='o',W=[];
+if(T.length<25)return alert('Please write or speak your call first.');
+const R=r=>r.test(T),chk=id=>$('c_'+id).checked,
+has=k=>K[k][1].split(',').some(w=>/^[a-z ]{1,3}$/.test(w)?new RegExp('\\b'+w.trim()+'\\b').test(T):T.includes(w));
+const priv=/record|रिकॉर्ड/,close=/nice day|great day|thanks for your call|thank you for calling|valuable time|dhanyawad|धन्यवाद/;
+const PR=out?[
+['Introduce yourself and center',3,/(i am|my name|this is|main)[\s\S]*service cent/],
+['Ask for the customer and a right time',2,/may i speak|speak (to|with)|right time|convenient time|good time|talk now|baat/],
+['Privacy statement (call recorded)',5,priv],
+['Tell the purpose of the call',2,/called you|calling (you )?(to|about|regarding|for)|reason (for|of)|purpose|regarding|to inform|to ask|to remind|to update|to confirm/],
+['Closing script',3,close]]:[
+['Standard greeting',2,/(hello|namaste|namaskar|good (morning|afternoon|evening))[\s\S]*service cent/],
+['“How may I help you?”',2,/how may i help|how can i help|may i help|madad|मदद/],
+['Privacy statement (call recorded)',3,priv],
+['Paraphrase the customer\'s query',3,/so you|you (said|mentioned|are saying|want|need|have)|let me (confirm|repeat)|to confirm|aap (keh|bata|chahte)|samajh/],
+['Ask “any other help?” before closing',2,/other (help|question|query|issue)|anything else|aur koi|और कोई/],
+['Closing script',2,close]];
+let pe=0,pm=0;PR.forEach(p=>{pm+=p[1];if(R(p[2]))pe+=p[1];else W.push(['Process',p[0]+' missing',p[1]])});
+const proc=pe+15-pm;
+const en=/hello|namaste|good (morning|afternoon|evening)/.test(T.slice(0,70))&&/nice day|thank|dhanyawad/.test(T.slice(-90));
+let et=en?2:0;if(!en)W.push(['Etiquette','Opening and closing should be in English',2]);
+[['sp','Speech speed / pitch'],['hd','Hold process'],['in','Interruption'],['tr','Call transfer']].forEach(c=>{if(chk(c[0]))et+=2;else W.push(['Etiquette',c[1],2])});
+const PL=[['please / kindly',/please|kindly|kripya|कृपया/],['thanks',/thank|dhanyawad|धन्यवाद/],['an apology for inconvenience',/sorry|apolog|maaf|माफ|khed/,s[2]!='P'],['“May I know…” polite asking',/may i know|may i have|could you|kya main/],['respect words (you / aap / sir / madam)',/\byou\b|aap|sir|madam|\bji\b/],['verbal nods (all right / okay / sure)',/all right|alright|okay|sure|of course|\bji\b|haan|theek/],['pleasantries (pleasure / welcome / for sure)',/pleasure|welcome|for sure|certainly|happy to/]];
+let pol=10;PL.forEach(p=>{if(p[2]!==false&&!R(p[1])){pol--;W.push(['Polite language','Missing '+p[0],1])}});
+const pz=(T.match(/\b(hmm+|umm+|uh+|ah+)\b/g)||[]).length,cm=(T.match(/\bmust\b|\bonly\b|what is your (model|name)/g)||[]).length;
+if(pz+cm){pol-=pz+cm;W.push(['Polite language','Pause words or command language ('+(pz+cm)+'×)',pz+cm])}
+et+=Math.max(0,pol);
+const items=s[4].split(' ');let ps=35;const ih=items.map(k=>has(k));
+ih.forEach((h,i)=>{if(!h){const m=i?3:15;ps-=m;W.push(['Problem solving',(i?'Missed: ':'Core step missed: ')+K[items[i]][0],m])}});
+if(R(/(can't|cannot|not able to) (send|share)/)){ps-=10;W.push(['Problem solving','Denied sending information',10])}
+ps=Math.max(0,ps);let at=30;
+if(R(/can'?t change|cannot change|company'?s provision|(do not|don'?t) (have any )?idea|not my (job|department)/)){at-=5;W.push(['Attitude','Negative language',5])}
+if(!chk('ini')){at-=5;W.push(['Attitude','Negative behaviour / no initiative',5])}
+if(!chk('act')){at-=5;W.push(['Attitude','Active rate: unsure questions not noted and revisited',5])}
+if(R(/you complain|no use (even )?if you|talk to (my )?boss/)){at-=30;W.push(['Taboo language','Language that hurts the customer\'s ego',30])}
+const cr=(T.match(/you made a mistake|your mistake|forget it|we already called|you did not receive|aapki galti/g)||[]).length;
+if(cr){at-=5*cr;W.push(['Taboo language','Criticising the customer ('+cr+'×)',5*cr])}
+const rh=(T.match(/i (have )?(already|just) (said|told|explained)|did i not say/g)||[]).length;
+if(rh){at-=5*rh;W.push(['Taboo language','Rhetorical language ('+rh+'×)',5*rh])}
+if('IE'.includes(s[2])&&!has('ap')){at-=5;W.push(['Attitude','No empathy shown to an upset customer',5])}
+at=Math.max(0,at);
+const cats=[['Telephonic process',proc,15],['Communication etiquette',et,20],['Problem solving & professionalism',ps,35],['Service attitude',at,30]];
+const tot=cats.reduce((a,c)=>a+c[1],0),pass=[70,75,80][s[0]-1];
+$('rs').hidden=false;
+$('rs').innerHTML=`<h2>Score: ${tot}/100 <span class="${tot>=pass?'ok':'bad'}">${tot>=pass?'Passed':'Needs more practice'}</span></h2><div class="m" id="who"></div><div class="m">Pass mark at this level: ${pass}</div>`
++cats.map(c=>`<div>${c[0]}: <b>${c[1]}/${c[2]}</b><div class="bar"><i style="width:${c[1]/c[2]*100}%"></i></div></div>`).join('')
++'<h3>Where marks were lost</h3>'+(W.length?'<ul>'+W.map(w=>`<li>${w[0]}: ${w[1]} <b class="bad">−${w[2]}</b></li>`).join('')+'</ul>':'<p class="ok">No deductions. Excellent call!</p>')
++'<h3>What this customer needed</h3><ul>'+items.map((k,i)=>`<li class="${ih[i]?'ok':'bad'}">${ih[i]?'✓':'✗'} ${K[k][0]}</li>`).join('')+'</ul>';
+$('who').textContent=[$('nm').value,$('cn').value].filter(Boolean).join(' · ');
+$('rs').scrollIntoView({behavior:'smooth'})}
+$('go').onclick=evaluate;
+list();
+
+let live=null;
+const Q={hr:'Till what time are you open?',inv:'What should I bring with me?',bk:'What about my data? Should I do something?',st:'So what is the status right now?',dt:'By when will this be done?',sms:'Can you send me these details by message?',cv:'Please tell me a better time to talk.',esc:'I want to talk to someone senior.',ref:'How will I track this? Give me a reference number.',cbk:'When exactly will someone call me back?',ts:'Is there anything I can try myself first?',pb:'What do you want to know from me?',vis:'Do I have to come to the center?',av:'Is it actually available?',chg:'And how much will it cost me?',rdy:'So is it ready?',pol:'What does your policy say?',pur:'Why are you calling me?',ok:'How will you handle my phone?',arr:'Has it arrived?',sr:'Will you note my request?',bkp:'How exactly do I do that?',wr:'What do you need from me to check?',nm:'Should I tell you the engineer name?',ps:'Why is the part delayed?',alt:'What can we do about the day?',sm:'Did you note all my problems?',ack:'Will somebody actually see my suggestion?',ex:'Why is it not covered?',ver:'Hello? Who is this? Is it about me?',rem:'Do I have to collect it?'};
+const hk=(k,T)=>K[k][1].split(',').some(w=>/^[a-z ]{1,3}$/.test(w)?new RegExp('\\b'+w.trim()+'\\b').test(T):T.includes(w));
+const CL=/nice day|great day|thanks for your call|thank you for calling|valuable time|dhanyawad|धन्यवाद/;
+const BAD=/you complain|no use (even )?if you|talk to (my )?boss|you made a mistake|your mistake|forget it|aapki galti/;
+const stt=t=>$('stt').textContent=t;
+const sst=t=>{if(live&&!live.nomic)stt(t)};
+function bub(w,t){const d=document.createElement('div');d.className='b '+(w=='c'?'bc':'ba');d.textContent=(w=='c'?'👤 ':'🧑‍💼 ')+t;$('chat').appendChild(d);$('chat').scrollTop=1e5;live.log.push([w,t])}
+function say(t,cb){bub('c',t);let done=0,started=0,w1,w2;
+const f=()=>{if(!done){done=1;clearTimeout(w1);clearTimeout(w2);cb&&cb()}};
+if(!window.speechSynthesis){setTimeout(f,900);return}
+const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';u.onstart=()=>{started=1;clearTimeout(w1)};u.onend=f;u.onerror=f;
+speechSynthesis.cancel();speechSynthesis.speak(u);w1=setTimeout(()=>{if(!started)f()},2000);w2=setTimeout(f,30000)}
+function stopLive(){if(live&&!live.over){live.over=1;clearTimeout(live.sil);try{live.r&&live.r.abort()}catch(e){}window.speechSynthesis&&speechSynthesis.cancel()}}
+function listen(){if(!live||live.over||live.nomic||live.r)return;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){stt('This browser cannot listen. Use Chrome, or type your reply below.');return}
+const r=new SR();live.r=r;r.lang=$('lg').value;r.continuous=true;r.interimResults=true;let txt='';
+const stop=()=>{try{r.stop()}catch(e){}};
+r.onspeechstart=()=>{live.t=Date.now()};r.onspeechend=()=>{if(live.t){live.sec+=(Date.now()-live.t)/1000;live.t=0}};
+r.onresult=e=>{txt='';for(let i=0;i<e.results.length;i++)txt+=' '+e.results[i][0].transcript;txt=txt.trim();
+$('hear').textContent='🎤 '+txt;clearTimeout(live.sil);live.sil=setTimeout(stop,2200)};
+r.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed'){live.nomic=1;stt('Microphone is blocked. Click the 🔒 icon next to the address bar, allow Microphone, reload the page. Meanwhile you can type below.')}
+else if(e.error=='network')stt('The speech service could not be reached. It needs internet and works in Chrome (not Brave). You can type below.');
+else if(e.error=='audio-capture')stt('No microphone found, or another app is using it.')};
+r.onend=()=>{clearTimeout(live.sil);live.r=null;if(live.over||live.busy||live.nomic)return;
+if(txt){$('hear').textContent='';turn(txt)}
+else{live.idle=(live.idle||0)+1;if(live.idle>=4){live.idle=0;stt('Nothing heard. Tap 🎤 to listen again, or type below.')}else setTimeout(listen,300)}};
+try{r.start();stt('🎤 Listening… speak, then pause for 2 seconds')}catch(e){live.r=null}}
+function turn(t){live.busy=true;live.idle=0;clearTimeout(live.sil);bub('a',t);live.agent.push(t);live.words+=t.split(/\s+/).length;
+live.cum+=' '+t.toLowerCase();live.turns++;
+const s=live.s,items=s[4].split(' '),c=live.cum,low=t.toLowerCase();let r,end=0;
+if(live.stage==0){live.stage=1;r=s[3].replace(/^Task:.*?(says|shouts|answers): /,'').replace(/[“”]/g,'')}
+else if(CL.test(low)){r='Thank you, goodbye.';end=1}
+else if(BAD.test(low))r='Excuse me? Please do not talk to me like that.';
+else if('IE'.includes(s[2])&&!hk('ap',c)&&live.angry++<2)r='You are not even apologising! I am really upset.';
+else{const k=items.find(k=>k!='ap'&&!hk(k,c));r=k?(Q[k]||'Okay, and then?'):'Okay, I understand. Is that all?'}
+if(live.turns>=10&&!end){r='I have to go now, bye.';end=1}
+sst('Customer is replying…');say(r,()=>{live.busy=false;end?finish():listen()})}
+function finish(){if(!live||live.over)return;live.over=1;clearTimeout(live.sil);try{live.r&&live.r.abort()}catch(e){}
+window.speechSynthesis&&speechSynthesis.cancel();$('hear').textContent='';stt('Call ended');const rs=$('rs');
+if(live.agent.join(' ').length<25){rs.hidden=false;rs.innerHTML='<h3>Call ended</h3><p>No reply was captured, so there is nothing to score. Check the microphone message at the top of the call, then start again, or type your replies in the box.</p>';return}
+$('tx').value=live.agent.join('. ');
+const wpm=live.sec>4?Math.round(live.words/(live.sec/60)):0,okw=wpm>=80&&wpm<=170;
+if(wpm)$('c_sp').checked=okw;evaluate();if(rs.hidden)return;
+rs.insertAdjacentHTML('beforeend','<h3>Voice check</h3><p class="m">'+(wpm?`Your measured speaking speed was about ${wpm} words per minute (comfortable range 80–170), so the speech-speed item was ${okw?'passed':'marked down'}.`:'Speaking speed could not be measured (typed or very short reply), so your self-check was used.')+'</p><h3>Call transcript</h3>');
+live.log.forEach(l=>{const p=document.createElement('p');p.className='m';const b=document.createElement('b');b.textContent=l[0]=='c'?'Customer: ':'You: ';p.append(b,l[1]);rs.appendChild(p)});
+const d=document.createElement('button');d.textContent='⬇ Download result';
+d.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rs.innerText],{type:'text/plain'}));a.download='call-result.txt';a.click()};rs.appendChild(d)}
+$('lc').onclick=()=>{stopLive();live={s:cur,agent:[],log:[],cum:'',stage:0,turns:0,sec:0,words:0,angry:0};
+$('lp').hidden=false;$('pr').hidden=true;$('rs').hidden=true;$('chat').innerHTML='';$('hear').textContent='';
+const m=cur[3].match(/^Task: (.*?) (Customer|A different)/);$('lt').textContent=(m?'Your task: '+m[1]+'. ':'')+'Level '+cur[0]+' · '+TN[cur[2]];
+$('lp').scrollIntoView({behavior:'smooth'});const L=live;
+const go=()=>{if(live!==L||L.over)return;if(cur[1]=='o'){sst('Customer picks up…');say('Hello?',listen)}else{sst('Phone ringing… answer with your greeting');bub('c','📞 Ring ring… (incoming call)');listen()}};
+if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){stt('Asking for microphone access… tap Allow');
+navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{s.getTracks().forEach(t=>t.stop());go()}).catch(e=>{L.nomic=1;stt('Microphone not available ('+(e.name||'error')+'). Click the 🔒 icon next to the address bar, allow Microphone, reload. You can type your replies below.');go()})}else go()};
+$('mic').onclick=()=>{if(!live||live.over)return;if(live.r){clearTimeout(live.sil);try{live.r.stop()}catch(e){}}else if(!live.busy){live.nomic=0;listen()}};
+$('sd').onclick=()=>{const v=$('ty').value.trim();if(!v||!live||live.over||(live.busy&&!live.r))return;
+live.busy=true;clearTimeout(live.sil);try{live.r&&live.r.abort()}catch(e){}$('ty').value='';$('hear').textContent='';turn(v)};
+$('ty').onkeydown=e=>{if(e.key=='Enter')$('sd').click()};
+$('ec').onclick=finish;
+
+</script></body></html>
